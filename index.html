@@ -12,6 +12,7 @@
     --input-bg:#ffffff; --input-border:#cfd8e2; --focus:#bcd9ee; --focus-border:#7fb3d6;
     --tile-bg:#eef6f3; --tile-border:#cfe6de; --tile-lbl:#3d5e57;
     --tile-amber-bg:#fdf4e9; --tile-amber-border:#f0dcc0; --tile-amber-lbl:#7c5a2e;
+    --tile-blue-bg:#eef5fb; --tile-blue-border:#c9dfef; --tile-blue-lbl:#2f5573;
     --hi-bg:#eef6f3; --formula-bg:#f2f5f8; --shadow:rgba(20,40,60,.05);
     --slider-track:#d4dde6;
   }
@@ -22,6 +23,7 @@
     --input-bg:#12181f; --input-border:#323f4d; --focus:#1d425c; --focus-border:#4ea8de;
     --tile-bg:#142b26; --tile-border:#1f473e; --tile-lbl:#8ec9bc;
     --tile-amber-bg:#2c2014; --tile-amber-border:#4d361f; --tile-amber-lbl:#d9a977;
+    --tile-blue-bg:#132433; --tile-blue-border:#213e57; --tile-blue-lbl:#8abbe0;
     --hi-bg:#142b26; --formula-bg:#12181f; --shadow:rgba(0,0,0,.35);
     --slider-track:#2b3643;
   }
@@ -50,6 +52,7 @@
   @media(min-width:720px){
     .grid.two{grid-template-columns:1fr 1fr}
     .grid.three{grid-template-columns:repeat(3,1fr)}
+    .grid.four{grid-template-columns:repeat(4,1fr)}
   }
   .case{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--case-bg)}
   .case h3{margin:0 0 12px;font-size:.95rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
@@ -79,6 +82,8 @@
   }
   .case.a input[type=range]::-webkit-slider-thumb{background:var(--eta-a)}
   .case.a input[type=range]::-moz-range-thumb{background:var(--eta-a)}
+  .neutral-slider input[type=range]::-webkit-slider-thumb{background:var(--acc2)}
+  .neutral-slider input[type=range]::-moz-range-thumb{background:var(--acc2)}
   input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
   input[type=range]:hover::-moz-range-thumb{transform:scale(1.12)}
   .field{margin-bottom:12px}
@@ -95,8 +100,11 @@
   .tile{background:var(--tile-bg);border:1px solid var(--tile-border);border-radius:12px;padding:14px;text-align:center}
   .tile .lbl{font-size:.8rem;color:var(--tile-lbl);letter-spacing:.3px}
   .tile .val{font-size:1.5rem;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;margin-top:4px}
+  .tile .subval{font-size:.78rem;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
   .tile.amber{background:var(--tile-amber-bg);border-color:var(--tile-amber-border)}
   .tile.amber .lbl{color:var(--tile-amber-lbl)}.tile.amber .val{color:var(--warn)}
+  .tile.blue{background:var(--tile-blue-bg);border-color:var(--tile-blue-border)}
+  .tile.blue .lbl{color:var(--tile-blue-lbl)}.tile.blue .val{color:var(--acc2)}
   table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
   th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}
   th:first-child,td:first-child{text-align:left}
@@ -124,13 +132,13 @@
     <div class="field" style="margin-bottom:14px">
       <label for="fuel">Paliwo / współczynniki</label>
       <select id="fuel">
-        <option value="0.65|0">Pellet – drewno suszone (A₁ = 0,65; B = 0)</option>
-        <option value="0.68|0.007">Pellet (A₁ = 0,68; B = 0,007)</option>
-        <option value="0.70|0.007">Drewno / pellet wilgotniejszy (A₁ = 0,70; B = 0,007)</option>
-        <option value="custom">Własne współczynniki</option>
+        <option value="0.65|0|4.8">Pellet – drewno suszone (A₁ = 0,65; B = 0; Q = 4,8 kWh/kg)</option>
+        <option value="0.68|0.007|4.8">Pellet standardowy (A₁ = 0,68; B = 0,007; Q = 4,8 kWh/kg)</option>
+        <option value="0.70|0.007|4.2">Drewno / pellet wilgotniejszy (A₁ = 0,70; B = 0,007; Q = 4,2 kWh/kg)</option>
+        <option value="custom">Własne współczynniki i wartość opałowa</option>
       </select>
     </div>
-    <div class="grid three">
+    <div class="grid four">
       <div class="field">
         <label for="a1">A₁ (współczynnik Siegerta)</label>
         <input type="number" id="a1" value="0.65" step="0.01" min="0.3" max="1.2">
@@ -138,6 +146,10 @@
       <div class="field">
         <label for="bb">B (współczynnik Siegerta)</label>
         <input type="number" id="bb" value="0" step="0.001" min="0" max="0.03">
+      </div>
+      <div class="field">
+        <label for="hv">Wartość opałowa [kWh/kg]</label>
+        <input type="number" id="hv" value="4.8" step="0.1" min="1.5" max="8.0">
       </div>
       <div class="field">
         <label for="ta">Temperatura powietrza / otoczenia [°C]</label>
@@ -234,6 +246,52 @@
     </ul>
   </div>
 
+  <div class="card">
+    <h2>5. Przeliczenie na kilogramy paliwa i koszt</h2>
+    <div class="grid three neutral-slider">
+      <div class="field">
+        <label for="pwr">Moc pracy kotła [kW]</label>
+        <div class="slider-row">
+          <input type="range" id="pwr_range" value="8" step="0.1" min="1" max="50" aria-label="Suwak mocy kotła">
+          <input type="number" id="pwr" value="8" step="0.1" min="1" max="50">
+        </div>
+      </div>
+      <div class="field">
+        <label for="season">Zużycie przed regulacją [t / sezon]</label>
+        <div class="slider-row">
+          <input type="range" id="season_range" value="3.5" step="0.1" min="0.5" max="25" aria-label="Suwak zużycia sezonowego">
+          <input type="number" id="season" value="3.5" step="0.1" min="0.1" max="50">
+        </div>
+      </div>
+      <div class="field">
+        <label for="price">Cena pelletu [zł / t]</label>
+        <input type="number" id="price" value="1300" step="50" min="0" max="10000">
+      </div>
+    </div>
+
+    <div class="delta" style="margin-top:14px">
+      <div class="tile blue">
+        <div class="lbl">Spalanie chwilowe (przed → po)</div>
+        <div class="val" id="flowKg">–</div>
+        <div class="subval" id="flowDiff">–</div>
+      </div>
+      <div class="tile">
+        <div class="lbl">Oszczędność na sezon</div>
+        <div class="val" id="seasonKg">–</div>
+        <div class="subval" id="seasonBags">–</div>
+      </div>
+      <div class="tile amber">
+        <div class="lbl">Oszczędność finansowa</div>
+        <div class="val" id="seasonPln">–</div>
+        <div class="subval" id="seasonAfter">–</div>
+      </div>
+    </div>
+
+    <p class="note" id="hvNote">
+      Spalanie chwilowe w kg/h wyliczono dla wartości opałowej Q = 4,8 kWh/kg (17,3 MJ/kg) podanej w punkcie 1.
+    </p>
+  </div>
+
   <p class="foot">Kalkulator szacunkowy — do oceny kierunku i rzędu wielkości zmian, nie zastępuje pomiaru protokołem z analizatora.</p>
 </div>
 
@@ -269,9 +327,10 @@
   function qA(o2, tg, ta, a1, b){ return (tg - ta) * (a1 / (21 - o2) + b); }
   function fmt(v, d){ return v.toFixed(d === undefined ? 1 : d).replace('.', ',') + ' %'; }
   function f1(v){ return v.toFixed(1).replace('.', ','); }
+  function f2(v){ return v.toFixed(2).replace('.', ','); }
 
   // Synchronizacja suwaków z polami liczbowymi
-  ['o2a', 'tga', 'o2b', 'tgb'].forEach(function(id){
+  ['o2a', 'tga', 'o2b', 'tgb', 'pwr', 'season'].forEach(function(id){
     var input = $(id);
     var range = $(id + '_range');
     range.addEventListener('input', function(){
@@ -290,9 +349,10 @@
     var p = v.split('|');
     $('a1').value = p[0];
     $('bb').value = p[1];
+    if (p[2]) $('hv').value = p[2];
     calc();
   });
-  ['a1','bb'].forEach(function(id){
+  ['a1','bb','hv'].forEach(function(id){
     $(id).addEventListener('input', function(){ $('fuel').value = 'custom'; });
   });
 
@@ -302,7 +362,7 @@
     [['a','o2a','tga'],['b','o2b','tgb']].forEach(function(c){
       var o2 = num(c[1]), tg = num(c[2]);
       var l = lambda(o2), q = qA(o2, tg, ta, a1, b);
-      $(c[0] === 'a' ? 'la' : 'lb').textContent = (isFinite(l) ? l.toFixed(2).replace('.', ',') : '–');
+      $(c[0] === 'a' ? 'la' : 'lb').textContent = (isFinite(l) ? f2(l) : '–');
       $(c[0] === 'a' ? 'qaa' : 'qab').textContent = fmt(q);
       var e = 100 - q;
       $(c[0] === 'a' ? 'ea' : 'eb').textContent = fmt(e);
@@ -318,9 +378,48 @@
     var dV = la > 0 ? (1 - lb / la) * 100 : 0;
     $('dV').textContent = (dV >= 0 ? '−' : '+') + f1(Math.abs(dV)) + ' %';
 
-    var save = eb > 0 ? dEta / eb * 100 : 0;
-    $('dFuel').textContent = (save >= 0 ? '−' : '+') + f1(Math.abs(save)) + ' %';
+    var saveRatio = eb > 0 ? dEta / eb : 0;
+    var savePct = saveRatio * 100;
+    $('dFuel').textContent = (savePct >= 0 ? '−' : '+') + f1(Math.abs(savePct)) + ' %';
 
+    // Przelicznik na kg i zł z dynamicznej wartości opałowej z formularza
+    var pwr = num('pwr');
+    var hv = num('hv');
+    var mj = hv * 3.6;
+
+    if (hv > 0) {
+      $('hvNote').textContent = 'Spalanie chwilowe w kg/h wyliczono dla wartości opałowej Q = ' + f1(hv) + ' kWh/kg (' + f1(mj) + ' MJ/kg) podanej w punkcie 1.';
+    } else {
+      $('hvNote').textContent = 'Wpisz dodatnią wartość opałową w punkcie 1, aby obliczyć spalanie chwilowe.';
+    }
+
+    var kgHa = (ea > 0 && pwr > 0 && hv > 0) ? pwr / (hv * (ea / 100)) : 0;
+    var kgHb = (eb > 0 && pwr > 0 && hv > 0) ? pwr / (hv * (eb / 100)) : 0;
+    var diffKgH = kgHa - kgHb;
+
+    if (kgHa > 0 && kgHb > 0) {
+      $('flowKg').textContent = f2(kgHa) + ' → ' + f2(kgHb) + ' kg/h';
+      var signH = diffKgH >= 0 ? '−' : '+';
+      $('flowDiff').textContent = signH + f2(Math.abs(diffKgH)) + ' kg/h pracy palnika';
+    } else {
+      $('flowKg').textContent = '–';
+      $('flowDiff').textContent = '–';
+    }
+
+    var seasonKgTotal = num('season') * 1000;
+    var savedKg = seasonKgTotal * saveRatio;
+    var bags = Math.round(Math.abs(savedKg) / 15);
+    var signS = savedKg >= 0 ? '−' : '+';
+    $('seasonKg').textContent = signS + Math.round(Math.abs(savedKg)) + ' kg';
+    $('seasonBags').textContent = (savedKg >= 0 ? 'ok. ' + bags + ' worków po 15 kg mniej' : 'ok. ' + bags + ' worków po 15 kg więcej');
+
+    var price = num('price');
+    var savedPln = (savedKg / 1000) * price;
+    var afterTons = (seasonKgTotal - savedKg) / 1000;
+    $('seasonPln').textContent = (savedPln >= 0 ? '+' : '−') + Math.round(Math.abs(savedPln)) + ' zł';
+    $('seasonAfter').textContent = 'zużycie po regulacji: ' + f2(Math.max(0, afterTons)) + ' t';
+
+    // Tabela
     var temps = [120,140,160,180,200,220];
     var rows = [18, 15, 13, 11, 9, 7];
     var tb = $('tab').getElementsByTagName('tbody')[0];
@@ -328,7 +427,7 @@
     rows.forEach(function(o2){
       var tr = document.createElement('tr');
       if (o2 === 18 || o2 === 11) tr.className = 'hi';
-      var html = '<td>' + o2 + ' %</td><td>' + lambda(o2).toFixed(2).replace('.', ',') + '</td>';
+      var html = '<td>' + o2 + ' %</td><td>' + f2(lambda(o2)) + '</td>';
       temps.forEach(function(tg){
         var e = 100 - qA(o2, tg, ta, a1, b);
         html += '<td>' + f1(e) + '</td>';
@@ -338,7 +437,7 @@
     });
   }
 
-  ['o2a','tga','o2b','tgb','ta','a1','bb'].forEach(function(id){
+  ['o2a','tga','o2b','tgb','ta','a1','bb','hv','pwr','season','price'].forEach(function(id){
     $(id).addEventListener('input', calc);
     $(id).addEventListener('change', calc);
   });
