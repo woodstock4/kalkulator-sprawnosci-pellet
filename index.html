@@ -394,9 +394,10 @@
     var dd = pad(d.getDate());
     var hh = pad(d.getHours());
     var min = pad(d.getMinutes());
+    var ss = pad(d.getSeconds());
     return {
-      slug: yyyy + '-' + mm + '-' + dd + '_' + hh + '-' + min,
-      human: dd + '.' + mm + '.' + yyyy + ', godz. ' + hh + ':' + min
+      slug: yyyy + '-' + mm + '-' + dd + '_' + hh + '-' + min + '-' + ss,
+      human: yyyy + '-' + mm + '-' + dd + ' ' + hh + ':' + min + ':' + ss
     };
   }
 
@@ -530,7 +531,7 @@
     var mj = hv * 3.6;
 
     if (hv > 0) {
-      $('hvNote').textContent = 'Spalanie chwilowe w kg/h wyliczono dla mocy ' + f1(pwr) + ' kW oraz wartości opałowej Q = ' + f1(hv) + ' kWh/kg (' + f1(mj) + ' MJ/kg)';
+      $('hvNote').textContent = 'Spalanie chwilowe w kg/h wyliczono dla mocy ' + f1(pwr) + ' kW oraz wartości opałowej Q = ' + f1(hv) + ' kWh/kg (' + f1(mj) + ' MJ/kg) z punktu 1.';
     } else {
       $('hvNote').textContent = 'Wpisz dodatnią wartość opałową w punkcie 1, aby obliczyć spalanie chwilowe.';
     }
