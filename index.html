@@ -12,7 +12,8 @@
     --input-bg:#ffffff; --input-border:#cfd8e2; --focus:#bcd9ee; --focus-border:#7fb3d6;
     --tile-bg:#eef6f3; --tile-border:#cfe6de; --tile-lbl:#3d5e57;
     --tile-amber-bg:#fdf4e9; --tile-amber-border:#f0dcc0; --tile-amber-lbl:#7c5a2e;
-    --hi-bg:#eef6f3; --formula-bg:#f2f5f8; --shadow:rgba(20,40,60,.05);
+    --hi-bg:#eef6f3; --hi-a-bg:#fdf4e9; --cell-active-ring:#0f6f5c; --cell-a-ring:#b1560f;
+    --formula-bg:#f2f5f8; --shadow:rgba(20,40,60,.05);
   }
   [data-theme="dark"]{
     --bg:#0f1419; --card:#171e26; --ink:#e6edf3; --muted:#8b98a5;
@@ -21,7 +22,8 @@
     --input-bg:#12181f; --input-border:#323f4d; --focus:#1d425c; --focus-border:#4ea8de;
     --tile-bg:#142b26; --tile-border:#1f473e; --tile-lbl:#8ec9bc;
     --tile-amber-bg:#2c2014; --tile-amber-border:#4d361f; --tile-amber-lbl:#d9a977;
-    --hi-bg:#142b26; --formula-bg:#12181f; --shadow:rgba(0,0,0,.35);
+    --hi-bg:#142b26; --hi-a-bg:#2c2014; --cell-active-ring:#28a98e; --cell-a-ring:#e89b4e;
+    --formula-bg:#12181f; --shadow:rgba(0,0,0,.35);
   }
   *{box-sizing:border-box}
   body{
@@ -86,9 +88,9 @@
   }
   h2{font-size:1.05rem;margin:0 0 14px;letter-spacing:.2px}
   .grid{display:grid;gap:14px}
-  .grid.four-aligned{grid-template-columns:repeat(4,1fr);align-items:end}
-  @media(max-width:719px){
-    .grid.four-aligned{grid-template-columns:repeat(2,1fr)}
+  .grid.params-row{
+    grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+    align-items:end;
   }
   @media(min-width:720px){
     .grid.two{grid-template-columns:1fr 1fr}
@@ -98,22 +100,21 @@
   .case h3{margin:0 0 10px;font-size:.95rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
   .case.a h3{color:var(--case-a)}
   .case.b h3{color:var(--acc)}
-  label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:5px;font-weight:500}
+  label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px;line-height:1.25}
   input[type=number],select{
-    width:100%; padding:9px 10px; border:1px solid var(--input-border); border-radius:9px;
+    width:100%; height:40px; padding:8px 10px; border:1px solid var(--input-border); border-radius:9px;
     font-size:1rem; background:var(--input-bg); color:var(--ink);
     font-variant-numeric:tabular-nums; text-align:center;
   }
   select{text-align:left;text-align-last:left}
   input[type=number]:focus,select:focus{outline:2px solid var(--focus);border-color:var(--focus-border)}
-  .field{margin-bottom:12px}
+  .field{margin-bottom:10px}
   .field:last-child{margin-bottom:0}
+  .grid.params-row .field, .grid.three .field{margin-bottom:0;display:flex;flex-direction:column;justify-content:flex-end}
   .slider-row{display:flex;align-items:center;gap:10px}
-  .slider-row input[type=range]{
-    flex:1; accent-color:var(--acc); cursor:pointer; height:6px;
-  }
-  .case.a .slider-row input[type=range]{accent-color:var(--warn)}
-  .slider-row input[type=number]{width:86px;flex-shrink:0}
+  .slider-row input[type=range]{flex:1;accent-color:var(--acc);cursor:pointer;height:6px}
+  .case.a .slider-row input[type=range]{accent-color:var(--case-a)}
+  .slider-row input[type=number]{width:84px;flex-shrink:0}
   .res{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
   .resrow{display:flex;justify-content:space-between;font-size:.92rem;padding:3px 0}
   .resrow b{font-variant-numeric:tabular-nums}
@@ -122,26 +123,30 @@
   .eta-b{color:var(--acc)}
   .delta{display:grid;gap:12px}
   @media(min-width:720px){.delta{grid-template-columns:repeat(3,1fr)}}
-  .tile{
-    background:var(--tile-bg); border:1px solid var(--tile-border);
-    border-radius:12px; padding:14px; text-align:center;
-  }
+  .tile{background:var(--tile-bg);border:1px solid var(--tile-border);border-radius:12px;padding:14px;text-align:center}
   .tile .lbl{font-size:.8rem;color:var(--tile-lbl);letter-spacing:.3px}
   .tile .val{font-size:1.5rem;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;margin-top:4px}
   .tile.amber{background:var(--tile-amber-bg);border-color:var(--tile-amber-border)}
-  .tile.amber .lbl{color:var(--tile-amber-lbl)}
-  .tile.amber .val{color:var(--warn)}
+  .tile.amber .lbl{color:var(--tile-amber-lbl)}.tile.amber .val{color:var(--warn)}
   table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
   th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}
   th:first-child,td:first-child{text-align:left}
   thead th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.4px}
-  tr.hi td{background:var(--hi-bg);font-weight:600}
-  .note{font-size:.85rem;color:var(--muted);margin:12px 0 0}
-  .formula{
-    background:var(--formula-bg); border:1px solid var(--line); border-radius:10px;
-    padding:10px 12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:.85rem; margin:10px 0 0; overflow-x:auto;
+  th.col-a{color:var(--case-a)}
+  th.col-b{color:var(--acc)}
+  tr.hi-a td{background:var(--hi-a-bg);font-weight:600}
+  tr.hi-b td{background:var(--hi-bg);font-weight:600}
+  td.cell-a{outline:2px solid var(--cell-a-ring);outline-offset:-2px;border-radius:4px;font-weight:700;color:var(--case-a)}
+  td.cell-b{outline:2px solid var(--cell-active-ring);outline-offset:-2px;border-radius:4px;font-weight:700;color:var(--acc)}
+  .badge-tag{
+    display:inline-block; font-size:.68rem; font-weight:700; padding:1px 5px;
+    border-radius:5px; margin-left:6px; vertical-align:middle; text-transform:uppercase;
   }
+  .badge-a{background:var(--tile-amber-bg);color:var(--case-a);border:1px solid var(--tile-amber-border)}
+  .badge-b{background:var(--tile-bg);color:var(--acc);border:1px solid var(--tile-border)}
+  .note{font-size:.85rem;color:var(--muted);margin:12px 0 0}
+  .formula{background:var(--formula-bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+           font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem;margin:10px 0 0;overflow-x:auto}
   ul{margin:8px 0 0;padding-left:20px;font-size:.9rem}
   li{margin-bottom:5px}
   .foot{font-size:.8rem;color:var(--muted);text-align:center;margin-top:6px}
@@ -159,18 +164,21 @@
       box-shadow:none !important; padding:12px 14px !important; margin-bottom:10px !important;
       break-inside:avoid; page-break-inside:avoid;
     }
-    .case{background:#f8fafc !important;border:1px solid #cbd5e1 !important;padding:10px !important}
+    .grid.params-row{grid-template-columns:repeat(4,1fr) !important}
+    .grid.three{grid-template-columns:repeat(3,1fr) !important}
     input[type=number],select{
       background:#ffffff !important; color:#16212b !important;
-      border:1px solid #cbd5e1 !important; padding:5px 8px !important; font-size:.9rem !important;
+      border:1px solid #cbd5e1 !important; height:32px !important; padding:4px 8px !important; font-size:.9rem !important;
     }
+    .case{background:#f8fafc !important;border-color:#cbd5e1 !important}
     .tile{background:#f0fdf4 !important;border-color:#bbf7d0 !important;padding:10px !important}
     .tile .lbl{color:#166534 !important}
     .tile .val{color:#0f6f5c !important;font-size:1.3rem !important}
     .tile.amber{background:#fffbeb !important;border-color:#fde68a !important}
     .tile.amber .lbl{color:#92400e !important}
     .tile.amber .val{color:#b45309 !important}
-    tr.hi td{background:#f0fdf4 !important}
+    tr.hi-a td{background:#fffbeb !important}
+    tr.hi-b td{background:#f0fdf4 !important}
     .formula{background:#f8fafc !important;border-color:#cbd5e1 !important;color:#16212b !important}
   }
 </style>
@@ -190,7 +198,7 @@
       <button type="button" class="theme-btn" id="themeToggle" aria-label="Przełącz motyw">🌙 Tryb ciemny</button>
     </div>
   </div>
-  <p class="sub">Ocena wpływu zawartości tlenu w spalinach (nadmiaru powietrza) na sprawność — metoda strat kominowych (wzór Siegerta) + bilans powietrza.</p>
+  <p class="sub">Ocena wpływu zawartości tlenu w spalinach (nadmiaru powietrza) na sprawność.<br>Metoda strat kominowych (wzór Siegerta) + bilans powietrza.</p>
 
   <div class="tag-bar">
     <span class="tag-lbl">TAG:</span>
@@ -204,7 +212,7 @@
 
   <section class="card">
     <h2>1. Dane paliwa i otoczenia</h2>
-    <div class="field">
+    <div class="field" style="margin-bottom:14px">
       <label for="fuel">Paliwo / współczynniki</label>
       <select id="fuel">
         <option value="0.65|0|4.8">Pellet – drewno suszone (A₁ = 0,65; B = 0; Q = 4,8 kWh/kg)</option>
@@ -213,21 +221,21 @@
         <option value="custom">Własne współczynniki</option>
       </select>
     </div>
-    <div class="grid four-aligned" style="margin-top:12px">
+    <div class="grid params-row">
       <div class="field">
-        <label for="a1">A₁ (współczynnik Siegerta)</label>
+        <label for="a1">A₁ (wsp. Siegerta)</label>
         <input type="number" id="a1" value="0.65" step="0.01" min="0.3" max="1.2">
       </div>
       <div class="field">
-        <label for="bb">B (współczynnik Siegerta)</label>
+        <label for="bb">B (wsp. Siegerta)</label>
         <input type="number" id="bb" value="0" step="0.001" min="0" max="0.03">
       </div>
       <div class="field">
         <label for="hv">Wartość opałowa [kWh/kg]</label>
-        <input type="number" id="hv" value="4.8" step="0.1" min="2.0" max="6.5">
+        <input type="number" id="hv" value="4.8" step="0.1" min="2.0" max="7.0">
       </div>
       <div class="field">
-        <label for="ta">Temp. powietrza / otoczenia [°C]</label>
+        <label for="ta">Temp. powietrza [°C]</label>
         <input type="number" id="ta" value="20" step="1" min="-20" max="40">
       </div>
     </div>
@@ -241,15 +249,15 @@
         <div class="field">
           <label for="o2a">Tlen w spalinach O₂ [%]</label>
           <div class="slider-row">
-            <input type="range" id="o2aRange" min="3" max="20" step="0.1" value="18">
-            <input type="number" id="o2a" value="18" step="0.1" min="0.5" max="20">
+            <input type="range" id="o2aRange" min="6" max="20" step="0.1" value="18">
+            <input type="number" id="o2a" value="18" step="0.1" min="6" max="20">
           </div>
         </div>
         <div class="field">
           <label for="tga">Temperatura spalin [°C]</label>
           <div class="slider-row">
-            <input type="range" id="tgaRange" min="80" max="300" step="1" value="180">
-            <input type="number" id="tga" value="180" step="1" min="40" max="400">
+            <input type="range" id="tgaRange" min="50" max="220" step="1" value="220">
+            <input type="number" id="tga" value="150" step="1" min="50" max="220">
           </div>
         </div>
         <div class="res">
@@ -263,15 +271,15 @@
         <div class="field">
           <label for="o2b">Tlen w spalinach O₂ [%]</label>
           <div class="slider-row">
-            <input type="range" id="o2bRange" min="3" max="20" step="0.1" value="11">
-            <input type="number" id="o2b" value="11" step="0.1" min="0.5" max="20">
+            <input type="range" id="o2bRange" min="6" max="20" step="0.1" value="11">
+            <input type="number" id="o2b" value="11" step="0.1" min="6" max="20">
           </div>
         </div>
         <div class="field">
           <label for="tgb">Temperatura spalin [°C]</label>
           <div class="slider-row">
-            <input type="range" id="tgbRange" min="80" max="300" step="1" value="180">
-            <input type="number" id="tgb" value="180" step="1" min="40" max="400">
+            <input type="range" id="tgbRange" min="50" max="220" step="1" value="150">
+            <input type="number" id="tgb" value="150" step="1" min="50" max="220">
           </div>
         </div>
         <div class="res">
@@ -283,35 +291,33 @@
     </div>
 
     <div class="delta" style="margin-top:16px">
-      <div class="tile"><div class="lbl">Zysk sprawności</div><div class="val" id="dEta">–</div></div>
-      <div class="tile"><div class="lbl">Mniejszy strumień spalin</div><div class="val" id="dV">–</div></div>
-      <div class="tile amber"><div class="lbl">Szacunkowa oszczędność pelletu</div><div class="val" id="dFuel">–</div></div>
+      <div class="tile"><div class="lbl">Sprawność spalania</div><div class="val" id="dEta">–</div></div>
+      <div class="tile"><div class="lbl">Strumień spalin</div><div class="val" id="dV">–</div></div>
+      <div class="tile amber"><div class="lbl">Szacunkowe zużycie pelletu</div><div class="val" id="dFuel">–</div></div>
     </div>
 
     <p class="note">
-      „Zysk sprawności” = różnica sprawności spalania między oboma nastawami. „Oszczędność pelletu” =
-      zysk / sprawność po regulacji — o tyle mniej paliwa potrzeba na tę samą ilość ciepła, przy założeniu
-      takiego samego obciążenia kotła (moc, stan cieplny budynku, temperatura spalin podana powyżej).
+      Przy założeniu takiego samego obciążenia kotła (moc, stan cieplny budynku)
     </p>
   </section>
 
   <section class="card">
-    <h2>3. Tabela pomocnicza — strata kominowa w funkcji O₂ i temperatury spalin</h2>
+    <h2>3. Tabela pomocnicza — sprawność spalania w funkcji O₂ i temperatury spalin</h2>
     <div style="overflow-x:auto">
       <table id="tab">
         <thead>
-          <tr><th>O₂ w spalinach</th><th>λ</th><th colspan="6">Sprawność spalania przy temperaturze spalin…</th></tr>
-          <tr><th></th><th></th><th>120 °C</th><th>140 °C</th><th>160 °C</th><th>180 °C</th><th>200 °C</th><th>220 °C</th></tr>
+          <tr><th>O₂ w spalinach</th><th>λ</th><th id="tempSpanHeader" colspan="6">Sprawność spalania przy temperaturze spalin…</th></tr>
+          <tr id="tempColsRow"></tr>
         </thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="note">Wiersze 18 % i 11 % wyróżnione. Wartości liczone dla temperatury powietrza podanej w punkcie 1.</p>
+    <p class="note" id="tableNote"></p>
     <div class="formula">q<sub>A</sub> = (t<sub>spalin</sub> − t<sub>otoczenia</sub>) · (A₁ / (21 − O₂) + B) &nbsp;[%]</div>
   </section>
 
   <section class="card">
-    <h2>4. Jak to czytać — zastrzeżenia</h2>
+    <h2>4. Jak czytać — zastrzeżenia</h2>
     <ul>
       <li>Wzór Siegerta to metoda strat kominowych: uwzględnia <b>tylko</b> ciepło uciekające ze spalinami. Sprawność kotła jest o kilka punktów niższa — dochodzą straty: niezupełnego spalania (CO, CH₄), niecałkowitego spalania (niedopał w popiele) i straty do otoczenia (promieniowanie, konwekcja), zwykle razem ok. 3–5 % w kotle 8 kW. Różnica między nastawami jest jednak dobrze oszacowana.</li>
       <li>Porównuj pomiary wykonane w tych samych warunkach: ta sama moc/obciążenie, stan ustabilizowany, ta sama sonda i punkt pomiaru. O₂ w czasie rozpalania lub na minimalnej mocy nie jest miarodajne.</li>
@@ -325,39 +331,42 @@
     <h2>5. Przeliczenie na kilogramy paliwa i koszt</h2>
     <div class="grid three">
       <div class="field">
-        <label for="boilerPower">Moc pracy kotła [kW]</label>
+        <label for="power">Moc pracy kotła [kW]</label>
         <div class="slider-row">
-          <input type="range" id="boilerPowerRange" min="1" max="50" step="0.1" value="8">
-          <input type="number" id="boilerPower" value="8" min="0.5" max="100" step="0.1">
+          <input type="range" id="powerRange" min="1" max="50" step="0.1" value="8">
+          <input type="number" id="power" value="8" step="0.1" min="1" max="50">
         </div>
       </div>
+
       <div class="field">
-        <label for="seasonTons">Zużycie przed regulacją [t / sezon]</label>
+        <label for="seasonT">Zużycie przed regulacją [t / sezon]</label>
         <div class="slider-row">
-          <input type="range" id="seasonTonsRange" min="0.5" max="25" step="0.1" value="3.5">
-          <input type="number" id="seasonTons" value="3.5" min="0.1" max="100" step="0.1">
+          <input type="range" id="seasonTRange" min="0.5" max="25" step="0.1" value="2">
+          <input type="number" id="seasonT" value="2" step="0.1" min="0.1" max="100">
         </div>
       </div>
+
       <div class="field">
-        <label for="pelletPrice">Cena pelletu [zł / t]</label>
-        <input type="number" id="pelletPrice" value="1300" min="0" max="10000" step="10">
+        <label for="priceT">Cena pelletu [zł / t]</label>
+		<input type="number" id="priceT" value="1600" step="10" min="1" max="5000">
       </div>
     </div>
 
     <div class="delta" style="margin-top:16px">
       <div class="tile">
         <div class="lbl">Spalanie chwilowe (przed → po)</div>
-        <div class="val" id="hourlyFlow" style="font-size:1.25rem">–</div>
+        <div class="val" id="tileFlow">–</div>
       </div>
       <div class="tile amber">
-        <div class="lbl">Oszczędność sezonowa [kg]</div>
-        <div class="val" id="savedKg">–</div>
+        <div class="lbl">Zużycie sezonowe [kg] / [worki]</div>
+        <div class="val" id="tileKgSeason">–</div>
       </div>
       <div class="tile">
-        <div class="lbl">Oszczędność finansowa [zł]</div>
-        <div class="val" id="savedPln">–</div>
+        <div class="lbl">Finanse na sezon [zł]</div>
+        <div class="val" id="tilePlnSeason">–</div>
       </div>
     </div>
+
     <p class="note" id="hvNote"></p>
   </section>
 
@@ -462,8 +471,8 @@
   bindPair('tga', 'tgaRange');
   bindPair('o2b', 'o2bRange');
   bindPair('tgb', 'tgbRange');
-  bindPair('boilerPower', 'boilerPowerRange');
-  bindPair('seasonTons', 'seasonTonsRange');
+  bindPair('power', 'powerRange');
+  bindPair('seasonT', 'seasonTRange');
 
   getEl('fuel').addEventListener('change', function(){
     var v = this.value;
@@ -471,26 +480,37 @@
     var p = v.split('|');
     getEl('a1').value = p.at(0);
     getEl('bb').value = p.at(1);
-    if (p.at(2)) getEl('hv').value = p.at(2);
+    getEl('hv').value = p.at(2);
     calc();
   });
 
-  Array.of('a1', 'bb', 'hv').forEach(function(id){
+  Array.of('a1','bb','hv').forEach(function(id){
     getEl(id).addEventListener('input', function(){ getEl('fuel').value = 'custom'; });
   });
+
+  function buildSortedUnique(baseArr, extraVals, roundDec){
+    var all = baseArr.slice();
+    extraVals.forEach(function(val){
+      if (!isFinite(val) || val <= 0) return;
+      var rounded = Number(val.toFixed(roundDec));
+      var exists = all.some(function(x){ return Math.abs(x - rounded) < 0.05; });
+      if (!exists) all.push(rounded);
+    });
+    return all.sort(function(a, b){ return a - b; });
+  }
 
   function calc(){
     var ta = num('ta'), a1 = num('a1'), b = num('bb'), hv = num('hv');
 
     var o2a = num('o2a'), tga = num('tga');
     var la = lambda(o2a), qa = qA(o2a, tga, ta, a1, b), ea = 100 - qa;
-    getEl('la').textContent = isFinite(la) ? f2(la) : '–';
+    getEl('la').textContent = isFinite(la) ? la.toFixed(2).replace('.', ',') : '–';
     getEl('qaa').textContent = fmt(qa);
     getEl('ea').textContent = fmt(ea);
 
     var o2b = num('o2b'), tgb = num('tgb');
     var lb = lambda(o2b), qb = qA(o2b, tgb, ta, a1, b), eb = 100 - qb;
-    getEl('lb').textContent = isFinite(lb) ? f2(lb) : '–';
+    getEl('lb').textContent = isFinite(lb) ? lb.toFixed(2).replace('.', ',') : '–';
     getEl('qab').textContent = fmt(qb);
     getEl('eb').textContent = fmt(eb);
 
@@ -504,52 +524,78 @@
     var savePct = saveRatio * 100;
     getEl('dFuel').textContent = (savePct >= 0 ? '−' : '+') + f1(Math.abs(savePct)) + ' %';
 
-    // Przeliczenie na kilogramy i koszt (pkt 5)
-    var power = num('boilerPower');
-    var tons = num('seasonTons');
-    var price = num('pelletPrice');
+    var power = num('power');
+    var etaA = ea / 100, etaB = eb / 100;
+    var kgHa = (etaA > 0 && hv > 0) ? power / (hv * etaA) : 0;
+    var kgHb = (etaB > 0 && hv > 0) ? power / (hv * etaB) : 0;
 
-    if (hv > 0 && ea > 0 && eb > 0) {
-      var flowA = power / (hv * (ea / 100));
-      var flowB = power / (hv * (eb / 100));
-      getEl('hourlyFlow').textContent = f2(flowA) + ' → ' + f2(flowB) + ' kg/h';
-    } else {
-      getEl('hourlyFlow').textContent = '–';
-    }
+    getEl('tileFlow').textContent = f2(kgHa) + ' → ' + f2(kgHb) + ' kg/h';
 
-    var savedKg = tons * 1000 * saveRatio;
-    var bags = Math.round(Math.abs(savedKg) / 15);
+    var seasonT = num('seasonT');
+    var priceT = num('priceT');
+    var savedKg = seasonT * 1000 * saveRatio;
+    var savedBags = savedKg / 15;
+    var savedPln = (savedKg / 1000) * priceT;
+
     var signKg = savedKg >= 0 ? '−' : '+';
-    getEl('savedKg').textContent = signKg + Math.round(Math.abs(savedKg)) + ' kg (' + bags + ' worków)';
+    var absKg = Math.round(Math.abs(savedKg));
+    var absBags = Math.round(Math.abs(savedBags));
+    getEl('tileKgSeason').textContent = signKg + absKg + ' kg / (' + absBags + ' szt.)';
+    getEl('tilePlnSeason').textContent = (savedPln >= 0 ? '+' : '-') + Math.round(Math.abs(savedPln)) + ' zł';
 
-    var savedPln = (savedKg / 1000) * price;
-    var signPln = savedPln >= 0 ? '−' : '+';
-    getEl('savedPln').textContent = signPln + Math.round(Math.abs(savedPln)) + ' zł';
+    var mjKg = hv * 3.6;
+    getEl('hvNote').textContent = 'Spalanie chwilowe w kg/h wyliczono dla mocy ' + f1(power) + ' kW oraz wartości opałowej Q = ' + f1(hv) + ' kWh/kg (' + f1(mjKg) + ' MJ/kg) . Worki liczone po 15 kg.';
 
-    var mj = (hv * 3.6).toFixed(1).replace('.', ',');
-    getEl('hvNote').textContent =
-      'Spalanie chwilowe w kg/h wyliczono dla mocy ' + f1(power) + ' kW oraz wartości opałowej Q = ' +
-      f1(hv) + ' kWh/kg (' + mj + ' MJ/kg) . Worki liczone po 15 kg.';
+    var baseTemps = [120, 140, 160, 180, 200, 220];
+    var temps = buildSortedUnique(baseTemps, [tga, tgb], 0);
 
-    // Tabela
-    var temps = Array.of(120, 140, 160, 180, 200, 220);
-    var rows = Array.of(18, 15, 13, 11, 9, 7);
+    var baseO2 = [18, 15, 13, 11, 9, 7];
+    var rows = buildSortedUnique(baseO2, [o2a, o2b], 1).reverse();
+
+    getEl('tempSpanHeader').setAttribute('colspan', temps.length);
+    var colsRow = getEl('tempColsRow');
+    var headHtml = '<th></th><th></th>';
+    temps.forEach(function(tg){
+      var isTa = Math.abs(tg - tga) < 0.05;
+      var isTb = Math.abs(tg - tgb) < 0.05;
+      var cls = isTb ? ' class="col-b"' : (isTa ? ' class="col-a"' : '');
+      headHtml += '<th' + cls + '>' + Math.round(tg) + ' °C</th>';
+    });
+    colsRow.innerHTML = headHtml;
+
     var tb = getEl('tab').querySelector('tbody');
     tb.innerHTML = '';
+
     rows.forEach(function(o2){
       var tr = document.createElement('tr');
-      if (o2 === 18 || o2 === 11) tr.className = 'hi';
-      var html = '<td>' + o2 + ' %</td><td>' + f2(lambda(o2)) + '</td>';
+      var isRowA = Math.abs(o2 - o2a) < 0.05;
+      var isRowB = Math.abs(o2 - o2b) < 0.05;
+      if (isRowB) tr.className = 'hi-b';
+      else if (isRowA) tr.className = 'hi-a';
+
+      var o2Label = (o2 % 1 === 0 ? o2.toFixed(0) : f1(o2)) + ' %';
+      if (isRowA && isRowB) o2Label += '<span class="badge-tag badge-b">Przed / Po</span>';
+      else if (isRowA) o2Label += '<span class="badge-tag badge-a">Przed</span>';
+      else if (isRowB) o2Label += '<span class="badge-tag badge-b">Po</span>';
+
+      var html = '<td>' + o2Label + '</td><td>' + lambda(o2).toFixed(2).replace('.', ',') + '</td>';
       temps.forEach(function(tg){
         var e = 100 - qA(o2, tg, ta, a1, b);
-        html += '<td>' + f1(e) + '</td>';
+        var isCellA = isRowA && Math.abs(tg - tga) < 0.05;
+        var isCellB = isRowB && Math.abs(tg - tgb) < 0.05;
+        var tdCls = isCellB ? ' class="cell-b"' : (isCellA ? ' class="cell-a"' : '');
+        html += '<td' + tdCls + '>' + f1(e) + '</td>';
       });
       tr.innerHTML = html;
       tb.appendChild(tr);
     });
+
+    var o2aStr = (o2a % 1 === 0 ? o2a.toFixed(0) : f1(o2a)) + ' %';
+    var o2bStr = (o2b % 1 === 0 ? o2b.toFixed(0) : f1(o2b)) + ' %';
+    getEl('tableNote').textContent = 'Wiersze wyróżnione dynamicznie. Wartości liczone dla temperatury powietrza ' + f1(ta) + ' °C ';
   }
 
-  Array.of('o2a', 'tga', 'o2b', 'tgb', 'ta', 'a1', 'bb', 'hv', 'boilerPower', 'seasonTons', 'pelletPrice').forEach(function(id){
+  Array.of('o2a','tga','o2b','tgb','ta','a1','bb','hv','power','seasonT','priceT').forEach(function(id){
     getEl(id).addEventListener('input', calc);
     getEl(id).addEventListener('change', calc);
   });
